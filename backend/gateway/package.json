@@ -9,7 +9,7 @@
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "ISC",e
   "type": "module",
   "dependencies": {
     "cookie-parser": "^1.4.7",

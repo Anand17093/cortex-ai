@@ -1,11 +1,11 @@
 module.exports = {
   apps: [
-    {
-      name: "gateway",
-      script: "./gateway/index.js",
-      cwd: "./gateway",
-      instances: 1,
-    },
+   {
+  name: "gateway",
+  cwd: "./gateway",
+  script: "index.js",
+  instances: 1,
+},
     {
       name: "auth",
       script: "./index.js",
