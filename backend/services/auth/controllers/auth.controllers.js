@@ -89,27 +89,37 @@ export const login = async (
       60 * 60 * 24 * 7
     );
 
+    // res.cookie(
+
+    //   "session",
+
+    //   sessionId,
+
+    //   {
+    //     httpOnly: true,
+
+    //     secure: false,
+
+    //     sameSite: "lax",
+
+    //     maxAge:
+    //       1000 *
+    //       60 *
+    //       60 *
+    //       24 *
+    //       7,
+    //   }
+    // );
     res.cookie(
-
-      "session",
-
-      sessionId,
-
-      {
-        httpOnly: true,
-
-        secure: false,
-
-        sameSite: "lax",
-
-        maxAge:
-          1000 *
-          60 *
-          60 *
-          24 *
-          7,
-      }
-    );
+  "session",
+  sessionId,
+  {
+    httpOnly: true,
+    secure: true,
+    sameSite: "none",
+    maxAge: 1000 * 60 * 60 * 24 * 7,
+  }
+);
 
     return res.json({
 
@@ -149,15 +159,19 @@ export const logout =
 
       }
 
-      res.clearCookie(
-        "session",
-        {
-          httpOnly: true,
-          secure: false,
-          sameSite: "lax"
-        }
-      );
-
+      // res.clearCookie(
+      //   "session",
+      //   {
+      //     httpOnly: true,
+      //     secure: false,
+      //     sameSite: "lax"
+      //   }
+      // );
+      res.clearCookie("session", {
+  httpOnly: true,
+  secure: true,
+  sameSite: "none",
+});
       return res.status(200).json({
 
         success: true,
