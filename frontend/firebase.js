@@ -1,25 +1,23 @@
-// Import the functions you need from the SDKs you need
 import { initializeApp } from "firebase/app";
-import { getAuth, GithubAuthProvider, GoogleAuthProvider } from "firebase/auth";
-// TODO: Add SDKs for Firebase products that you want to use
-// https://firebase.google.com/docs/web/setup#available-libraries
+import {
+  getAuth,
+  GoogleAuthProvider,
+  GithubAuthProvider,
+} from "firebase/auth";
 
-// Your web app's Firebase configuration
 const firebaseConfig = {
-  apiKey:import.meta.env.VITE_FIREBASE_API_KEY ,
-  // authDomain: add your auth domain,
-  // projectId: add your project id,
-  // storageBucket: add your storage bucket,
-  // messagingSenderId: add your,
-  // appId: add your
+  apiKey: "AIzaSyBTQqEjV9qJWp-tkdK3YC6fNSAOIXl9ggQ",
+  authDomain: "cortex-ai-a9a67.firebaseapp.com",
+  projectId: "cortex-ai-a9a67",
+  storageBucket: "cortex-ai-a9a67.firebasestorage.app",
+  messagingSenderId: "587927169304",
+  appId: "1:587927169304:web:638a2789a5070824b3d66d",
 };
 
-// Initialize Firebase
 const app = initializeApp(firebaseConfig);
 
-export const auth=getAuth(app)
-export const googleProvider =
-  new GoogleAuthProvider();
+export const auth = getAuth(app);
 
-export const githubProvider =
-  new GithubAuthProvider();
+export const googleProvider = new GoogleAuthProvider();
+
+export const githubProvider = new GithubAuthProvider();

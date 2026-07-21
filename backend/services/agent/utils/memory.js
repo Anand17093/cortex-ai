@@ -43,47 +43,87 @@ async(conversationId)=>{
 };
 
 
-export const addMessage =
-async(
- conversationId,
- role,
- content
-)=>{
+// export const addMessage =
+// async(
+//  conversationId,
+//  role,
+//  content
+// )=>{
 
- const key =
- `conversation:${conversationId}`;
+//  const key =
+//  `conversation:${conversationId}`;
 
- const existing =
- await redis.get(key);
+//  const existing =
+//  await redis.get(key);
 
- const messages =
- existing
- ? JSON.parse(existing)
- : [];
+//  const messages =
+//  existing
+//  ? JSON.parse(existing)
+//  : [];
 
- messages.push({
+//  messages.push({
+//   role,
+//   content
+//  });
+
+//  if(messages.length > 20){
+
+//   messages.shift();
+
+//  }
+
+//  await redis.set(
+
+//   key,
+
+//   JSON.stringify(
+//    messages
+//   ),
+
+//   "EX",
+
+//   86400
+
+//  );
+
+export const addMessage = async (
+  conversationId,
   role,
   content
- });
+) => {
 
- if(messages.length > 20){
+  const key = `conversation:${conversationId}`;
 
-  messages.shift();
+  console.log("1. Before redis.get");
 
- }
+  const existing = await redis.get(key);
 
- await redis.set(
+  console.log("2. After redis.get");
 
-  key,
+  const messages = existing
+    ? JSON.parse(existing)
+    : [];
 
-  JSON.stringify(
-   messages
-  ),
+  console.log("3. Parsed");
 
-  "EX",
+  messages.push({
+    role,
+    content
+  });
 
-  86400
+  if (messages.length > 20) {
+    messages.shift();
+  }
 
- );
+  console.log("4. Before redis.set");
 
-}
+  await redis.set(
+    key,
+    JSON.stringify(messages),
+    "EX",
+    86400
+  );
+
+  console.log("5. After redis.set");
+};
+

@@ -189,23 +189,37 @@ response: `
 `.trim()
 
     };
-
-  } catch (error) {
-
-    console.log(
-      "PDF Agent Error:",
-      error
-    );
-
-    return {
-
-      ...state,
-
-      response:
-        "❌ Failed to generate PDF."
-
-    };
-
   }
+  catch (error) {
+
+  console.error("========== PDF AGENT ERROR ==========");
+  console.error(error);
+  console.error(error.stack);
+  console.error("=====================================");
+
+  return {
+    ...state,
+    response: `❌ Failed to generate PDF.\n${error.message}`
+  };
+
+}
+
+  // } catch (error) {
+
+  //   console.log(
+  //     "PDF Agent Error:",
+  //     error
+  //   );
+
+  //   return {
+
+  //     ...state,
+
+  //     response:
+  //       "❌ Failed to generate PDF."
+
+  //   };
+
+  // }
 
 };
