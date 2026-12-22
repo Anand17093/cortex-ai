@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import connectDB from "./config/db.js";
 import dotenv from "dotenv";
+import cookieParser from "cookie-parser";
 import router from "./routes/auth.routes.js";
 
 dotenv.config();
@@ -9,6 +10,7 @@ dotenv.config();
 const app = express();
 
 app.use(express.json());
+app.use(cookieParser());
 
 const port = process.env.AUTH_PORT || 8001;
 

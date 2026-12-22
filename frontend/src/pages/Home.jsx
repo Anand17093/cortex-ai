@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { FaGoogle } from "react-icons/fa";
 import ArtifactPanel from "../components/ArtifactPanel";
@@ -11,20 +12,26 @@ import { auth, googleProvider } from "../../firebase";
 function Home() {
   const { userData } = useSelector(state => state.user);
   const dispatch=useDispatch()
-const login=async (token)=>{
-  try {
-    const {data}=await api.post(`/api/auth/login`,{token})
-    dispatch(setUserData(data.user))
-  } catch (error) {
-    console.log(error)
-  }
-}
-  const handleGoogleLogin =async () => {
-     const result =
-     await signInWithPopup(auth,googleProvider);
-    
-     const token =await result.user.getIdToken();
-     await login(token)
+const [loggingIn, setLoggingIn] = useState(false);
+  const [loginError, setLoginError] = useState("");
+
+  const handleGoogleLogin = async () => {
+    setLoginError("");
+    setLoggingIn(true);
+    try {
+      const result = await signInWithPopup(auth, googleProvider);
+      const token = await result.user.getIdToken();
+      const { data } = await api.post("/api/auth/login", { token });
+      if (!data?.user) throw new Error("Unexpected response from the server");
+      dispatch(setUserData(data.user));
+    } catch (error) {
+      console.error(error);
+      if (error.code !== "auth/popup-closed-by-user") {
+        setLoginError("Login failed. The server may be waking up, so please try again in a minute.");
+      }
+    } finally {
+      setLoggingIn(false);
+    }
   };
 
   return (
@@ -44,11 +51,13 @@ const login=async (token)=>{
 
             <button
   onClick={handleGoogleLogin}
+  disabled={loggingIn}
   className="w-full flex items-center justify-center gap-3 py-[11px] rounded-xl text-sm font-medium text-white bg-gradient-to-br from-indigo-500 to-violet-700 hover:from-indigo-400 hover:to-violet-600 active:from-indigo-600 active:to-violet-800 border border-indigo-500/30 shadow-lg shadow-indigo-500/20 hover:shadow-indigo-500/30 transition-all duration-150 cursor-pointer"
 >
   <FaGoogle size={15} className="text-white" />
-  Continue with Google
+  {loggingIn ? "Signing in..." : "Continue with Google"}
 </button>
+            {loginError && <p role="alert" className="text-[13px] text-red-400">{loginError}</p>}
 
           </div>
         </div>
