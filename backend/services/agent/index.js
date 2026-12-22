@@ -3,6 +3,7 @@ import dotenv from "dotenv";
 import connectDB from "./config/db.js";
 import router from "./routes/agent.route.js";
 import { startupCheck } from "./utils/startupCheck.js";
+import { healthCheck } from "./utils/healthCheck.js";
 
 dotenv.config();
 
@@ -11,6 +12,10 @@ const app = express();
 app.use(express.json());
 
 const port = process.env.AGENT_PORT || 8003;
+
+app.get("/health", async (req, res) => {
+  res.json(await healthCheck());
+});
 
 app.use("/", router);
 

@@ -48,6 +48,40 @@ app.use("/api/chat", protect, proxyWithUser(process.env.CHAT_SERVICE));
 app.use("/api/agent", protect, proxyWithUser(process.env.AGENT_SERVICE));
 app.use("/api/billing", protect, proxyWithUser(process.env.BILLING_SERVICE));
 
+// Lets the site show when the server has woken up.
+app.get("/api/ping", (req, res) => res.json({ status: "ok" }));
+
+// Returns 503 if anything the app needs is down.
+app.get("/api/health", async (req, res) => {
+  const services = {};
+  try {
+    services.redis = (await redis.ping()) === "PONG" ? "ok" : "down";
+  } catch {
+    services.redis = "down";
+  }
+  await Promise.all(
+    ["AUTH", "CHAT", "BILLING"].map(async (name) => {
+      try {
+        // Any answer means the service is running.
+        await fetch(process.env[`${name}_SERVICE`], { signal: AbortSignal.timeout(10000) });
+        services[name.toLowerCase()] = "ok";
+      } catch {
+        services[name.toLowerCase()] = "down";
+      }
+    })
+  );
+  try {
+    const agent = await fetch(new URL("/health", process.env.AGENT_SERVICE), {
+      signal: AbortSignal.timeout(20000),
+    });
+    Object.assign(services, await agent.json());
+  } catch {
+    services.agent = "down";
+  }
+  const ok = Object.values(services).every((s) => s === "ok");
+  res.status(ok ? 200 : 503).json({ status: ok ? "ok" : "degraded", services });
+});
+
 app.get("/", (req, res) => {
   res.status(200).json({
     service: "gateway",

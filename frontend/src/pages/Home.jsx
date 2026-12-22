@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { FaGoogle } from "react-icons/fa";
 import ArtifactPanel from "../components/ArtifactPanel";
@@ -14,6 +14,27 @@ function Home() {
   const dispatch=useDispatch()
 const [loggingIn, setLoggingIn] = useState(false);
   const [loginError, setLoginError] = useState("");
+
+  const [serverReady, setServerReady] = useState(false);
+
+  // The free server sleeps when idle and takes about a minute to wake up.
+  useEffect(() => {
+    let active = true;
+    let timer;
+    const ping = async () => {
+      try {
+        await api.get("/api/ping", { timeout: 90000 });
+        if (active) setServerReady(true);
+      } catch {
+        if (active) timer = setTimeout(ping, 3000);
+      }
+    };
+    ping();
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, []);
 
   const handleGoogleLogin = async () => {
     setLoginError("");
@@ -51,12 +72,13 @@ const [loggingIn, setLoggingIn] = useState(false);
 
             <button
   onClick={handleGoogleLogin}
-  disabled={loggingIn}
+  disabled={loggingIn || !serverReady}
   className="w-full flex items-center justify-center gap-3 py-[11px] rounded-xl text-sm font-medium text-white bg-gradient-to-br from-indigo-500 to-violet-700 hover:from-indigo-400 hover:to-violet-600 active:from-indigo-600 active:to-violet-800 border border-indigo-500/30 shadow-lg shadow-indigo-500/20 hover:shadow-indigo-500/30 transition-all duration-150 cursor-pointer"
 >
   <FaGoogle size={15} className="text-white" />
-  {loggingIn ? "Signing in..." : "Continue with Google"}
+  {!serverReady ? "Starting the server..." : loggingIn ? "Signing in..." : "Continue with Google"}
 </button>
+            {!serverReady && <p className="text-[13px] text-slate-500">The demo server sleeps when idle. Waking it can take a minute.</p>}
             {loginError && <p role="alert" className="text-[13px] text-red-400">{loginError}</p>}
 
           </div>

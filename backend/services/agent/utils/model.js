@@ -19,6 +19,12 @@ export const gemini =
     apiKey: process.env.GOOGLE_API_KEY
   });
 
+// Always points at Google's current model, so it survives model retirements.
+const geminiLatest = new ChatGoogleGenerativeAI({
+  model: "gemini-flash-lite-latest",
+  apiKey: process.env.GOOGLE_API_KEY,
+});
+
 // Groq retires models regularly. Set GROQ_MODEL to switch without a code change
 // (https://console.groq.com/docs/deprecations). Gemini answers if Groq fails.
 export const groqPrimary = new ChatGroq({
@@ -31,7 +37,9 @@ export const groqPrimary = new ChatGroq({
 })
 
 
-const groq = groqPrimary.withFallbacks([gemini]);
+const groq = groqPrimary.withFallbacks([gemini, geminiLatest]);
+const coding = openRouter.withFallbacks([groqPrimary, gemini, geminiLatest]);
+const vision = gemini.withFallbacks([geminiLatest]);
 
 export const getModel =
   (agent) => {
@@ -39,7 +47,7 @@ export const getModel =
     switch (agent) {
 
       case "coding":
-        return openRouter;
+        return coding;
 
       case "image":
         return groq;
@@ -50,7 +58,7 @@ export const getModel =
       case "chat":
         return groq;
       case "vision":
-        return gemini;
+        return vision;
       default:
         return groq;
 

@@ -6,6 +6,30 @@ import { getDownloadUrl } from "../utils/getDownloadUrl.js";
 import { checkAgentLimit } from "../config/agentRateLimit.js";
 import { deductCredits } from "../utils/deductCredits.js";
 
+// The free image service allows one image every 45 seconds. With
+// POLLINATIONS_API_KEY set there is no wait.
+const fetchImage = async (prompt) => {
+  const path = encodeURIComponent(prompt);
+  const key = process.env.POLLINATIONS_API_KEY;
+  const url = key
+    ? `https://gen.pollinations.ai/image/${path}?model=flux`
+    : `https://image.pollinations.ai/prompt/${path}`;
+  const options = {
+    responseType: "arraybuffer",
+    timeout: 60000,
+    headers: key ? { Authorization: `Bearer ${key}` } : {},
+  };
+  const isLimit = (error) => [402, 429].includes(error.response?.status);
+
+  try {
+    return await axios.get(url, options);
+  } catch (error) {
+    if (!isLimit(error)) throw error;
+    await new Promise((resolve) => setTimeout(resolve, 47000));
+    return axios.get(url, options);
+  }
+};
+
 export const imageAgent = async (state) => {
 
   try {
@@ -58,19 +82,8 @@ ${state.prompt}
     const enhancedPrompt =
       promptResponse.content.trim();
 
-    const imageUrl =
-      `https://image.pollinations.ai/prompt/${encodeURIComponent(
-        enhancedPrompt
-      )}`;
-
     const imageResponse =
-      await axios.get(
-        imageUrl,
-        {
-          responseType:
-            "arraybuffer"
-        }
-      );
+      await fetchImage(enhancedPrompt);
 
     const imageBuffer =
       Buffer.from(
@@ -122,7 +135,9 @@ ${state.prompt}
       ...state,
 
       response:
-        "❌ Failed to generate image."
+        [402, 429].includes(error.response?.status)
+          ? "⏳ The free image service is busy. Please try again in a minute."
+          : "❌ Failed to generate image."
 
     };
 
