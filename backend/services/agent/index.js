@@ -2,6 +2,7 @@ import express from "express";
 import dotenv from "dotenv";
 import connectDB from "./config/db.js";
 import router from "./routes/agent.route.js";
+import { startupCheck } from "./utils/startupCheck.js";
 
 dotenv.config();
 
@@ -30,5 +31,6 @@ app.use((err, req, res, next) => {
 
 app.listen(port, () => {
   connectDB();
+  if (process.env.STARTUP_CHECK === "true") startupCheck();
   console.log(`agent service running on ${port}`);
 });

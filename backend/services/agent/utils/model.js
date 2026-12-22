@@ -5,7 +5,7 @@ import dotenv from "dotenv"
 dotenv.config()
 import { ChatOpenRouter } from "@langchain/openrouter";
 
-const openRouter = new ChatOpenRouter({
+export const openRouter = new ChatOpenRouter({
   model: "deepseek/deepseek-chat",
   temperature: 0,
   maxTokens:2500
@@ -19,14 +19,19 @@ export const gemini =
     apiKey: process.env.GOOGLE_API_KEY
   });
 
-const groq = new ChatGroq({
-  model: "llama-3.3-70b-versatile",
+// Groq retires models regularly. Set GROQ_MODEL to switch without a code change
+// (https://console.groq.com/docs/deprecations). Gemini answers if Groq fails.
+export const groqPrimary = new ChatGroq({
+  model: process.env.GROQ_MODEL || "openai/gpt-oss-120b",
+  reasoningEffort: "low",
   temperature: 0,
   maxTokens: undefined,
   maxRetries: 2,
   // other params...
 })
 
+
+const groq = groqPrimary.withFallbacks([gemini]);
 
 export const getModel =
   (agent) => {

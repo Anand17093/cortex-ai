@@ -224,6 +224,8 @@ function parseResponse(content) {
     slides: [],
   };
 
+  content = content.replace(/\*\*/g, "");
+
   const titleMatch = content.match(/^TITLE:\s*(.+)/m);
   result.title = titleMatch?.[1]?.trim() || "Presentation";
 
@@ -241,8 +243,8 @@ function parseResponse(content) {
     const type  = typeLine?.replace("Type:", "").trim().toLowerCase() || "bullets";
 
     const items = lines
-      .filter(l => l.startsWith("- "))
-      .map(l => l.replace(/^-\s*/, "").trim());
+      .filter(l => /^[-•–*]\s/.test(l))
+      .map(l => l.replace(/^[-•–*]\s*/, "").trim());
 
     // For STATS slides: "Label | Value"
     const stats = items.map(i => {

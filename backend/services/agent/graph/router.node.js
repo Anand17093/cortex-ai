@@ -107,12 +107,17 @@ ppt:
 Questions about generate ppts
 or ppt context.
 
+image:
+Requests to create, draw or generate a picture.
+
 Return ONLY one word:
 
 chat
 search
 coding
 pdf
+ppt
+image
 
 User Query:
 
