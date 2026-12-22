@@ -15,7 +15,7 @@ export const openRouter = new ChatOpenRouter({
 
 export const gemini =
   new ChatGoogleGenerativeAI({
-    model: "gemini-2.5-flash",
+    model: process.env.GEMINI_MODEL || "gemini-3.1-flash-lite",
     apiKey: process.env.GOOGLE_API_KEY
   });
 
