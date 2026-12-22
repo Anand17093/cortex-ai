@@ -78,7 +78,7 @@ app.get("/api/health", async (req, res) => {
   } catch {
     services.agent = "down";
   }
-  const ok = Object.values(services).every((s) => s === "ok");
+  const ok = Object.values(services).every((s) => s.startsWith("ok"));
   res.status(ok ? 200 : 503).json({ status: ok ? "ok" : "degraded", services });
 });
 

@@ -1,7 +1,7 @@
 import fs from "fs";
 import {PDFParse} from "pdf-parse";
 import { RecursiveCharacterTextSplitter } from "@langchain/textsplitters";
-import { createVectorStore } from "../utils/vectorStore.js";
+import { findRelevantDocs } from "../utils/vectorStore.js";
 import {
   HumanMessage,
   SystemMessage
@@ -9,7 +9,6 @@ import {
 
 import { getModel }
 from "../utils/model.js";
-import { QdrantVectorStore } from "@langchain/qdrant";
 export const pdfRagAgent = async (state) => {
 
   try {
@@ -48,26 +47,8 @@ export const pdfRagAgent = async (state) => {
 
       ]);
 
-   const collectionName =
-`pdf-${Date.now()}`;
+    const relevantDocs = await findRelevantDocs(docs, state.prompt);
 
-const vectorStore =await createVectorStore(
-
-collectionName,
-
-docs
-
-);
-
-const relevantDocs =
-await vectorStore.similaritySearch(
-
-    state.prompt,
-
-    5
-
-);
-console.log(relevantDocs);
 const context =
 relevantDocs
 
@@ -138,12 +119,6 @@ response.content
 
         fs.unlinkSync(
             state.file.path
-        );
-
-        await QdrantVectorStore.deleteCollection(
-
-            collectionName
-
         );
 
     }

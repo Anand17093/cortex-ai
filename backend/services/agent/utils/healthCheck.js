@@ -11,6 +11,7 @@ const get = async (url, headers = {}) => {
 
 // Free lookups only, so this costs no AI credits. It also counts as activity
 // for MongoDB and Qdrant, whose free plans pause when nobody uses them.
+// Qdrant is optional: PDF questions are searched in memory without it.
 const CHECKS = {
   mongodb: () => mongoose.connection.db.admin().ping(),
   qdrant: () =>
@@ -38,12 +39,12 @@ export const healthCheck = async () => {
         await check();
         services[name] = "ok";
       } catch (error) {
-        services[name] = "down";
+        services[name] = name === "qdrant" ? "ok (using memory)" : "down";
         console.error(`HEALTH ${name}: ${String(error.message).slice(0, 200)}`);
       }
     })
   );
   // Failures are not cached, so a retry sees the recovery.
-  if (Object.values(services).every((s) => s === "ok")) cached = { at: Date.now(), services };
+  if (Object.values(services).every((s) => s.startsWith("ok"))) cached = { at: Date.now(), services };
   return services;
 };
