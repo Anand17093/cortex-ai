@@ -19,7 +19,6 @@
 import mongoose from "mongoose";
 
 const connectDB = async () => {
-  console.log("MONGODB_URL =", process.env.MONGODB_URL);
 
   try {
     await mongoose.connect(process.env.MONGODB_URL);

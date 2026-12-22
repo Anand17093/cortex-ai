@@ -21,7 +21,6 @@ export const login = async (
       await getAuth(app)
         .verifyIdToken(token);
 
-    console.log(decoded);
 
 
     let user =
