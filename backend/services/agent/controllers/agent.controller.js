@@ -99,8 +99,6 @@ import axios from "axios";
 export const chat = async (req, res, next) => {
 
   console.log("========== AGENT REQUEST ==========");
-  console.log("Headers:", req.headers);
-  console.log("Body:", req.body);
   console.log("File:", req.file);
 
   try {
@@ -141,7 +139,7 @@ export const chat = async (req, res, next) => {
       file: req.file
     });
 
-    console.log("After graph.invoke", result);
+    console.log("After graph.invoke");
 
     console.log("Before addMessage assistant");
 

@@ -36,7 +36,13 @@ app.use(cookieParser());
 app.use(express.json());
 
 // Service Proxies
-app.use("/api/auth", proxy(process.env.AUTH_SERVICE));
+// Only these auth routes are public. The /internal/* routes change plans and
+// credits, so they must be reachable from the other services only.
+const PUBLIC_AUTH_PATHS = ["/", "/login", "/logout"];
+app.use("/api/auth", (req, res, next) => {
+  if (PUBLIC_AUTH_PATHS.includes(req.path)) return next();
+  return res.status(404).json({ message: "Not found" });
+}, proxy(process.env.AUTH_SERVICE));
 app.use("/api/me", protect, getCurrentUser);
 app.use("/api/chat", protect, proxyWithUser(process.env.CHAT_SERVICE));
 app.use("/api/agent", protect, proxyWithUser(process.env.AGENT_SERVICE));

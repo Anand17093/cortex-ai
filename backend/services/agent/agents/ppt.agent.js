@@ -373,10 +373,12 @@ const downloadUrl =
 
 📥 [Download PPT](${downloadUrl})
 
-⏳ Link expires in 10 minutes.
+⏳ Link expires in 24 hours.
 `
 };
   } catch (error) {
+    // Credit and rate-limit errors carry a message for the user.
+    if (error.data?.message) throw error;
     console.log("PPT Agent Error:", error);
     return { ...state, response: "Failed to generate presentation." };
   }

@@ -5,6 +5,7 @@ import { getAuth }
 import User from "../models/user.model.js";
 import redis from "../../../shared/redis/redis.js";
 import { app } from "../config/firebase.js";
+import { refillFreeCredits } from "../utils/refillFreeCredits.js";
 
 
 export const login = async (
@@ -50,6 +51,10 @@ export const login = async (
             decoded.firebase
               ?.sign_in_provider,
         });
+    }
+
+    if (refillFreeCredits(user)) {
+      await user.save();
     }
 
     const sessionId =
@@ -347,6 +352,8 @@ export const deductCredits = async (req, res) => {
             });
 
         }
+
+        refillFreeCredits(user);
 
         const requiredCredits =
         COST[agent] || 1;

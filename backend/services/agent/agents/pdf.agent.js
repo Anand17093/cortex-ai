@@ -185,13 +185,15 @@ response: `
 
 📥 [Download PDF](${downloadUrl})
 
-⏳ Link expires in 10 minutes.
+⏳ Link expires in 24 hours.
 `.trim()
 
     };
   }
   catch (error) {
 
+    // Credit and rate-limit errors carry a message for the user.
+    if (error.data?.message) throw error;
   console.error("========== PDF AGENT ERROR ==========");
   console.error(error);
   console.error(error.stack);
